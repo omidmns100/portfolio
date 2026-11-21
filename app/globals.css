@@ -316,3 +316,29 @@
   .portfolio-archive .inner-page-hero-copy p { font-size: 13px; }
   .portfolio-archive .inner-page-hero + section { margin-top: 32px; }
 }
+
+/* Shared primary navigation: soft color change and subtle, layout-safe zoom. */
+.glass-nav a {
+  display: inline-block;
+  transform-origin: center;
+  transition: color 220ms ease, transform 220ms ease;
+}
+.glass-nav a,
+.glass-nav a:hover,
+.glass-nav a:focus-visible {
+  text-decoration: none;
+}
+.glass-nav a:hover,
+.glass-nav a:focus-visible {
+  color: #dbe8ff;
+  transform: scale(1.07);
+}
+/* Inner pages use blue text on white, so the hover color is a softer blue. */
+.projects-header .glass-nav a:hover,
+.projects-header .glass-nav a:focus-visible {
+  color: #5283ed;
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-nav a:hover,
+  .glass-nav a:focus-visible { transform: none; }
+}

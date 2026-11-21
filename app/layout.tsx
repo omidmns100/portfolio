@@ -1,6 +1,8 @@
 
 import type { Metadata } from "next";
 import "./globals.css";
+import "./motion.css";
+import SiteMotion from "../components/SiteMotion";
 
 export const metadata: Metadata = {
   title: "پورتفولیو | امید منصوری",
@@ -14,7 +16,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fa" dir="rtl">
-      <body>{children}</body>
+      <body>{children}<SiteMotion /></body>
     </html>
   );
 }
