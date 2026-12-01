@@ -1,7 +1,7 @@
 // مسیر تصاویر نسبت به public است. فایل‌ها را با همین نام‌ها قرار دهید.
 export const portfolio = {
   name: "امید منصوری",
-  intro: "من امیدم؛ با طراحی هویت بصری، تولید محتوا و طراحی وب، به برندها کمک می‌کنم داستان خودشون رو تعریف کنن و در ذهن مخاطب ماندگار بشن.",
+  intro: "من امیدم؛ با ترکیب دانش برندینگ، خلاقیت و استراتژی، به برندها کمک می‌کنم تا شخصیت خود را به تصویر بکشند و تجربه‌ای ماندگار برای مخاطبانشان خلق کنند.",
   images: { hero: "/images/HERO-BANNER.webp", about: "/images/home/about.webp", process: "/images/WORK FLOW copy.webp", contact: "/images/CONTACT ME.webp", form: "/images/CONTACT ME FORM.webp", footer: "/images/FOTTER.webp" },
   // بعد از ساخت صفحات، مسیرها را جایگزین رشتهٔ خالی کنید.
   pages: { about: "", projects: "/projects", gallery: "" },

@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState, type FormEvent } from "react";
 import { services } from "../lib/portfolio";
+import { siteCopy } from "../lib/site-copy";
 export default function ContactForm() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState({ ok: false, message: "" });
@@ -21,7 +22,7 @@ export default function ContactForm() {
     finally { locked.current = false; setBusy(false); }
   }
   return <form onSubmit={submit} onChange={() => { if (!locked.current) requestId.current = null; }} className="contact-form" aria-busy={busy}>
-    <h2 id="contact-title">بیا دربارهٔ پروژه‌ات حرف بزنیم</h2><p>اطلاعاتت رو بنویس تا برای شروع همکاری باهات تماس بگیرم.</p>
+    <h2 id="contact-title">دربارهٔ پروژه‌تان گفت‌وگو کنیم</h2><p>اطلاعاتتان را وارد کنید تا برای شروع همکاری با شما تماس بگیرم.</p>
     <fieldset disabled={busy}><legend className="sr-only">اطلاعات درخواست مشاوره</legend><div className="form-fields">
       <label>نام و نام خانوادگی<input name="name" autoComplete="name" required minLength={2} maxLength={80} placeholder="نام شما" /></label>
       <label>ایمیل<input name="email" type="email" autoComplete="email" maxLength={160} dir="ltr" placeholder="you@example.com (اختیاری)" /></label>
@@ -29,7 +30,7 @@ export default function ContactForm() {
       <label>نوع خدمت<select name="service" required defaultValue=""><option value="" disabled>انتخاب خدمت</option>{services.map(s => <option key={s.slug} value={s.slug}>{s.title}</option>)}</select></label>
       <label className="full-field">توضیح کوتاه<textarea name="message" maxLength={1500} rows={2} placeholder="از ایده یا پروژه‌ات بگو (اختیاری)" /></label>
     </div><label className="honeypot" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
-    <button className="button button-white submit" type="submit">{busy ? "در حال ثبت…" : "ثبت درخواست مشاوره"}</button></fieldset>
+    <button className="button button-white submit" type="submit">{busy ? "در حال ثبت…" : siteCopy.contact.action}</button></fieldset>
     <p className={`form-result ${result.ok ? "success" : ""}`} role="status" aria-live="polite">{result.message}</p>
   </form>;
 }

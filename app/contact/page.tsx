@@ -5,6 +5,7 @@ import ContactForm from "../../components/ContactForm";
 import { ProjectsHeader, ProjectsFooter } from "../../components/ProjectsChrome";
 import { background } from "../../components/HomeAssets";
 import { portfolio } from "../../lib/portfolio";
+import { siteCopy } from "../../lib/site-copy";
 
 export const metadata: Metadata = {
   title: "تماس با من | امید منصوری",
@@ -23,7 +24,7 @@ export default function ContactPage() {
     <main className="home-page portfolio-archive contact-landing" id="main">
       <a className="skip-link" href="#contact-methods">رفتن به راه‌های تماس</a>
       <ProjectsHeader />
-      <InnerPageHero title="تماس با من :" titleId="contact-page-title" description={portfolio.intro} imageSrc="/GALLERY/heros/CM-HERO.webp" imageAlt="بنر تماس با من" />
+      <InnerPageHero title={siteCopy.contact.title} titleId="contact-page-title" description={siteCopy.contact.description} imageSrc="/GALLERY/heros/CM-HERO.webp" imageAlt="بنر تماس با من" />
       <section className="contact-panels container" id="contact-methods" aria-label="فرم و راه‌های تماس">
         <div className="contact-request form-panel" style={background(portfolio.images.form)}>
           <ContactForm />

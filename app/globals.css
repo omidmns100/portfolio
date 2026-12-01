@@ -342,3 +342,26 @@
   .glass-nav a:hover,
   .glass-nav a:focus-visible { transform: none; }
 }
+
+/* Approved long-form website copy: keep the original banner and process grids. */
+.about .website-copy-signature,
+.visual-detail-copy .website-copy-signature {
+  color: #263e4a;
+  font-size: clamp(15px, 1.4vw, 18px);
+  line-height: 1.9;
+}
+.service-copy-full { grid-column: 1 / -1; }
+.website-copy-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 32px;
+  margin: 16px 0;
+  padding-inline-start: 22px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 2;
+}
+.website-copy-list li::marker { color: var(--primary); }
+@media (max-width: 700px) {
+  .website-copy-list { grid-template-columns: 1fr; font-size: 13px; }
+}
