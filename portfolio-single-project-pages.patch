@@ -1,0 +1,387 @@
+diff --git a/app/projects/[slug]/page.tsx b/app/projects/[slug]/page.tsx
+index 7e3472f..e73ea71 100644
+--- a/app/projects/[slug]/page.tsx
++++ b/app/projects/[slug]/page.tsx
+@@ -1,13 +1,109 @@
+ import type { Metadata } from "next";
++import Image, { type StaticImageData } from "next/image";
+ import Link from "next/link";
+-import Image from "next/image";
+ import { notFound } from "next/navigation";
+ import { ProjectsHeader, ProjectsFooter } from "../../../components/ProjectsChrome";
+ import { archiveWorks } from "../../../lib/archive-works";
+-const works = archiveWorks;
+-export function generateStaticParams() { return works.map(({ slug }) => ({ slug })); }
+-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> { const { slug } = await params; const work = works.find(item => item.slug === slug); return { title: work ? `${work.title} | امید منصوری` : "نمونه‌کار پیدا نشد" }; }
+-export default async function ProjectDetail({ params }: { params: Promise<{ slug: string }> }) {
+-  const { slug } = await params; const work = works.find(item => item.slug === slug); if (!work) notFound();
+-  return <main className="home-page portfolio-archive"><ProjectsHeader /><article className="archive-detail container"><Link className="archive-back" href="/projects">← بازگشت به نمونه‌کارها</Link><h1>{work.title}</h1><div className="archive-detail-image"><Image src={work.image} alt={work.title} fill sizes="(max-width: 700px) 100vw, 900px" /></div><p>جزئیات و تصاویر بیشتر این پروژه به‌زودی اضافه می‌شود.</p></article><ProjectsFooter /></main>;
++import { findProjectDetail, orderProjectMockups, projectDetails } from "../../../lib/project-details";
++import styles from "./project-detail.module.css";
++
++const fullSizes = "(max-width: 700px) calc(100vw - 24px), (max-width: 1000px) calc(100vw - 48px), (max-width: 1376px) calc(100vw - 96px), 1280px";
++const halfSizes = "(max-width: 700px) calc(50vw - 17px), (max-width: 1000px) calc(50vw - 33px), (max-width: 1376px) calc(50vw - 58px), 630px";
++const finalSizes = `(max-width: 480px) calc(100vw - 24px), ${halfSizes}`;
++
++type PageProps = { params: Promise<{ slug: string }> };
++
++export function generateStaticParams() {
++  const slugs = new Set([
++    ...archiveWorks.map(work => work.slug),
++    ...projectDetails.flatMap(project => [project.slug, ...project.aliases]),
++  ]);
++  return Array.from(slugs, slug => ({ slug }));
++}
++
++export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
++  const { slug } = await params;
++  const title = findProjectDetail(slug)?.title ?? archiveWorks.find(work => work.slug === slug)?.title;
++  return { title: title ? `${title} | امید منصوری` : "نمونه‌کار پیدا نشد" };
++}
++
++function Artwork({ image, alt, sizes = fullSizes, logo = false }: {
++  image: StaticImageData; alt: string; sizes?: string; logo?: boolean;
++}) {
++  return (
++    <div className={`${styles.artwork} ${logo ? styles.logo : ""} project-single-reveal`}>
++      <Image src={image} alt={alt} sizes={sizes} quality={90} loading="lazy" className={styles.image} />
++    </div>
++  );
++}
++
++function Consultation() {
++  return (
++    <section className="visual-consult container" aria-labelledby="project-consult-title">
++      <h2 id="project-consult-title">برند شما باید به چه شکلی دیده شود ؟</h2>
++      <p>اگر برای برندتان به دنبال یک هویت بصری متمایز و یکپارچه هستید، خوشحال می‌شوم درباره ایده‌ها و نیازهای پروژه‌تان با هم صحبت کنیم.</p>
++      <Link href="/contact" className="visual-consult-button">ثبت درخواست مشاوره</Link>
++    </section>
++  );
++}
++
++export default async function ProjectDetail({ params }: PageProps) {
++  const { slug } = await params;
++  const project = findProjectDetail(slug);
++  const archiveWork = archiveWorks.find(work => work.slug === slug);
++  if (!project && !archiveWork) notFound();
++
++  // Keep existing archive entries without a supplied gallery usable.
++  if (!project) {
++    if (!archiveWork) notFound();
++    return (
++      <main className="home-page portfolio-archive" id="main">
++        <ProjectsHeader />
++        <article className="archive-detail container">
++          <Link className="archive-back" href="/projects">← بازگشت به نمونه‌کارها</Link>
++          <h1>{archiveWork.title}</h1>
++          <div className="archive-detail-image"><Image src={archiveWork.image} alt={archiveWork.title} fill sizes="(max-width: 700px) 100vw, 900px" /></div>
++          <p>جزئیات و تصاویر بیشتر این پروژه به‌زودی اضافه می‌شود.</p>
++        </article>
++        <Consultation />
++        <ProjectsFooter />
++      </main>
++    );
++  }
++
++  const gallery = orderProjectMockups(project.mockups);
++
++  return (
++    <main className="home-page portfolio-archive" id="main">
++      <a href="#project-story" className="skip-link">رفتن به توضیحات پروژه</a>
++      <ProjectsHeader />
++      <article className={`container ${styles.detail}`} aria-labelledby="project-title">
++        <div className={`${styles.artwork} ${styles.header}`}>
++          <Image src={project.header} alt={`بنر پروژه ${project.title}`} sizes={fullSizes} quality={90} preload className={styles.image} />
++        </div>
++        <section className={styles.story} id="project-story" aria-labelledby="project-title">
++          <h1 id="project-title">طراحی هویت بصری {project.title}</h1>
++          <p>در این صفحه مجموعه‌ای از طرح‌ها و نمایش کاربردهای هویت بصری «{project.title}» را می‌بینید. تصاویر زیر جزئیات بصری این نمونه‌کار را نشان می‌دهند. توضیحات تکمیلی پروژه به‌زودی اضافه می‌شود.</p>
++        </section>
++        <section className={styles.gallery} aria-label={`تصاویر پروژه ${project.title}`}>
++          <Artwork image={gallery.first} alt={`موکاپ اصلی ${project.title}`} />
++          <div className={styles.pair}>
++            {project.logos.map((image, index) => (
++              <Artwork key={image.src} image={image} alt={`نسخه ${index + 1} لوگوی ${project.title}`} sizes={halfSizes} logo />
++            ))}
++          </div>
++          {gallery.panoramic.map((image, index) => (
++            <Artwork key={image.src} image={image} alt={`موکاپ افقی ${index + 1} پروژه ${project.title}`} />
++          ))}
++          <div className={`${styles.pair} ${styles.finalPair}`}>
++            {gallery.final.map((image, index) => (
++              <Artwork key={image.src} image={image} alt={`تصویر تکمیلی ${index + 1} پروژه ${project.title}`} sizes={finalSizes} />
++            ))}
++          </div>
++        </section>
++      </article>
++      <Consultation />
++      <ProjectsFooter />
++    </main>
++  );
+ }
+diff --git a/app/projects/[slug]/project-detail.module.css b/app/projects/[slug]/project-detail.module.css
+new file mode 100644
+index 0000000..1ab5b97
+--- /dev/null
++++ b/app/projects/[slug]/project-detail.module.css
+@@ -0,0 +1,71 @@
++/* Scoped to the single-project pages. The archive and service pages are untouched. */
++.detail {
++  margin-top: clamp(28px, 4vw, 64px);
++  --gallery-gap: clamp(10px, 1.2vw, 20px);
++  --art-radius: clamp(12px, 1.6vw, 26px);
++}
++
++.artwork {
++  min-width: 0;
++  overflow: hidden;
++  border-radius: var(--art-radius);
++  background: #fff;
++}
++
++.image {
++  display: block;
++  width: 100%;
++  height: auto;
++}
++
++.logo {
++  border: 1px solid #e9edf1;
++}
++
++.story {
++  direction: rtl;
++  text-align: right;
++  margin-block: clamp(25px, 3vw, 48px);
++  scroll-margin-top: 20px;
++}
++
++.story h1 {
++  color: #263e4a;
++  font-size: clamp(22px, 2.4vw, 32px);
++  line-height: 1.65;
++  margin: 0 0 12px;
++}
++
++.story p {
++  margin: 0;
++  font-size: clamp(13px, 1.2vw, 16px);
++  line-height: 2.1;
++}
++
++.gallery {
++  display: grid;
++  gap: var(--gallery-gap);
++  direction: ltr;
++}
++
++.pair {
++  display: grid;
++  grid-template-columns: repeat(2, minmax(0, 1fr));
++  align-items: start;
++  gap: var(--gallery-gap);
++}
++
++@media (max-width: 480px) {
++  /* Keep the two logo variants next to one another; let detailed posters breathe. */
++  .finalPair { grid-template-columns: minmax(0, 1fr); }
++}
++
++@keyframes singleProjectEnter {
++  from { opacity: 0; translate: 0 22px; }
++  to { opacity: 1; translate: 0 0; }
++}
++
++@media (prefers-reduced-motion: no-preference) {
++  .header { animation: singleProjectEnter 850ms 130ms cubic-bezier(.22, 1, .36, 1) both; }
++  .story { animation: singleProjectEnter 760ms 260ms cubic-bezier(.22, 1, .36, 1) both; }
++}
+diff --git a/components/SiteMotion.tsx b/components/SiteMotion.tsx
+index 9c807c8..366118c 100644
+--- a/components/SiteMotion.tsx
++++ b/components/SiteMotion.tsx
+@@ -21,6 +21,7 @@ const REVEAL_TARGETS = [
+   ".contact-art",
+   ".archive-card",
+   ".archive-detail-image",
++  ".project-single-reveal",
+   ".archive-detail > p",
+   ".contact-panels > *",
+   ".visual-detail-copy > article",
+diff --git a/lib/project-details.ts b/lib/project-details.ts
+new file mode 100644
+index 0000000..3376d7a
+--- /dev/null
++++ b/lib/project-details.ts
+@@ -0,0 +1,171 @@
++import type { StaticImageData } from "next/image";
++
++import ajiluxHeader from "../public/WS/heads web/ajilux head.webp";
++import ajiluxMockup1 from "../public/WS/ajil web/1.webp";
++import ajiluxMockup2 from "../public/WS/ajil web/2.webp";
++import ajiluxMockup3 from "../public/WS/ajil web/3.webp";
++import ajiluxMockup4 from "../public/WS/ajil web/4.webp";
++import ajiluxMockup5 from "../public/WS/ajil web/5.webp";
++import ajiluxLogo1 from "../public/WS/ajil web/Frame 56.png";
++import ajiluxLogo2 from "../public/WS/ajil web/Frame 57.png";
++
++import barbodHeader from "../public/WS/heads web/barbod head.webp";
++import barbodMockup1 from "../public/WS/barbod web/1.webp";
++import barbodMockup2 from "../public/WS/barbod web/2.webp";
++import barbodMockup3 from "../public/WS/barbod web/3.webp";
++import barbodMockup4 from "../public/WS/barbod web/4.webp";
++import barbodMockup5 from "../public/WS/barbod web/5.webp";
++import barbodLogo1 from "../public/WS/barbod web/Frame 27.png";
++import barbodLogo2 from "../public/WS/barbod web/Frame 28.png";
++
++import radicalHeader from "../public/WS/heads web/radical head.webp";
++import radicalMockup1 from "../public/WS/radical web/1.webp";
++import radicalMockup2 from "../public/WS/radical web/2.webp";
++import radicalMockup3 from "../public/WS/radical web/3.webp";
++import radicalMockup4 from "../public/WS/radical web/4.webp";
++import radicalMockup5 from "../public/WS/radical web/5.webp";
++import radicalLogo1 from "../public/WS/radical web/Frame 49.png";
++import radicalLogo2 from "../public/WS/radical web/Frame 50.png";
++
++import denaHeader from "../public/WS/heads web/dena head.webp";
++import denaMockup1 from "../public/WS/dena head/1.webp";
++import denaMockup2 from "../public/WS/dena head/2.webp";
++import denaMockup3 from "../public/WS/dena head/3.webp";
++import denaMockup4 from "../public/WS/dena head/4.webp";
++import denaMockup5 from "../public/WS/dena head/5.webp";
++import denaLogo1 from "../public/WS/dena head/Frame 35.png";
++import denaLogo2 from "../public/WS/dena head/Frame 36.png";
++
++import kodiakHeader from "../public/WS/heads web/kodiak.webp";
++import kodiakMockup1 from "../public/WS/kodiak web/1.webp";
++import kodiakMockup2 from "../public/WS/kodiak web/2.webp";
++import kodiakMockup3 from "../public/WS/kodiak web/3.webp";
++import kodiakMockup4 from "../public/WS/kodiak web/4.webp";
++import kodiakMockup5 from "../public/WS/kodiak web/5.webp";
++import kodiakLogo1 from "../public/WS/kodiak web/Frame 64.png";
++import kodiakLogo2 from "../public/WS/kodiak web/Frame 92.png";
++
++import mitraHeader from "../public/WS/heads web/mitra head.webp";
++import mitraMockup1 from "../public/WS/Mitra web/1.webp";
++import mitraMockup2 from "../public/WS/Mitra web/2.webp";
++import mitraMockup3 from "../public/WS/Mitra web/3.webp";
++import mitraMockup4 from "../public/WS/Mitra web/4.webp";
++import mitraMockup5 from "../public/WS/Mitra web/5.webp";
++import mitraLogo1 from "../public/WS/Mitra web/Frame 42.png";
++import mitraLogo2 from "../public/WS/Mitra web/Frame 43.png";
++
++import nouriHeader from "../public/WS/heads web/nouri head.webp";
++import nouriMockup1 from "../public/WS/nouri weeb/1.webp";
++import nouriMockup2 from "../public/WS/nouri weeb/2.webp";
++import nouriMockup3 from "../public/WS/nouri weeb/3.webp";
++import nouriMockup4 from "../public/WS/nouri weeb/4.webp";
++import nouriMockup5 from "../public/WS/nouri weeb/5.webp";
++import nouriLogo1 from "../public/WS/nouri weeb/Frame 84.png";
++import nouriLogo2 from "../public/WS/nouri weeb/Frame 85.png";
++
++import pouyanHeader from "../public/WS/heads web/pouyan web.webp";
++import pouyanMockup1 from "../public/WS/pouyan web/1.webp";
++import pouyanMockup2 from "../public/WS/pouyan web/2.webp";
++import pouyanMockup3 from "../public/WS/pouyan web/3.webp";
++import pouyanMockup4 from "../public/WS/pouyan web/4.webp";
++import pouyanMockup5 from "../public/WS/pouyan web/5.webp";
++import pouyanLogo1 from "../public/WS/pouyan web/Frame 77.png";
++import pouyanLogo2 from "../public/WS/pouyan web/Frame 78.png";
++
++import ronoHeader from "../public/WS/heads web/rono head.webp";
++import ronoMockup1 from "../public/WS/rono web/1.webp";
++import ronoMockup2 from "../public/WS/rono web/2.webp";
++import ronoMockup3 from "../public/WS/rono web/3.webp";
++import ronoMockup4 from "../public/WS/rono web/4.webp";
++import ronoMockup5 from "../public/WS/rono web/5.webp";
++import ronoLogo1 from "../public/WS/rono web/Frame 70.png";
++import ronoLogo2 from "../public/WS/rono web/Frame 71.png";
++
++export type ProjectDetailData = {
++  slug: string;
++  aliases: readonly string[];
++  title: string;
++  header: StaticImageData;
++  logos: readonly [StaticImageData, StaticImageData];
++  mockups: readonly [StaticImageData, StaticImageData, StaticImageData, StaticImageData, StaticImageData];
++};
++
++// Both existing links (home and numbered archive banners) resolve to the same content.
++// Filename capitalization, spaces and existing spellings intentionally match public/WS.
++export const projectDetails: readonly ProjectDetailData[] = [
++  {
++    slug: "ajilux", aliases: ["ws-b-1", "apilux"], title: "آجیلوکس",
++    header: ajiluxHeader,
++    logos: [ajiluxLogo1, ajiluxLogo2],
++    mockups: [ajiluxMockup1, ajiluxMockup2, ajiluxMockup3, ajiluxMockup4, ajiluxMockup5],
++  },
++  {
++    slug: "barbod", aliases: ["ws-b-2", "barbad"], title: "باربد",
++    header: barbodHeader,
++    logos: [barbodLogo1, barbodLogo2],
++    mockups: [barbodMockup1, barbodMockup2, barbodMockup3, barbodMockup4, barbodMockup5],
++  },
++  {
++    slug: "radical", aliases: ["ws-b-3"], title: "رادیکال",
++    header: radicalHeader,
++    logos: [radicalLogo1, radicalLogo2],
++    mockups: [radicalMockup1, radicalMockup2, radicalMockup3, radicalMockup4, radicalMockup5],
++  },
++  {
++    slug: "dena", aliases: ["ws-b-4"], title: "دنا",
++    header: denaHeader,
++    logos: [denaLogo1, denaLogo2],
++    mockups: [denaMockup1, denaMockup2, denaMockup3, denaMockup4, denaMockup5],
++  },
++  {
++    slug: "kodiak", aliases: ["ws-b-5"], title: "کودیاک",
++    header: kodiakHeader,
++    logos: [kodiakLogo1, kodiakLogo2],
++    mockups: [kodiakMockup1, kodiakMockup2, kodiakMockup3, kodiakMockup4, kodiakMockup5],
++  },
++  {
++    slug: "mitra", aliases: ["ws-b-7"], title: "میترا استودیو",
++    header: mitraHeader,
++    logos: [mitraLogo1, mitraLogo2],
++    mockups: [mitraMockup1, mitraMockup2, mitraMockup3, mitraMockup4, mitraMockup5],
++  },
++  {
++    slug: "nouri", aliases: ["ws-b-8"], title: "نوری",
++    header: nouriHeader,
++    logos: [nouriLogo1, nouriLogo2],
++    mockups: [nouriMockup1, nouriMockup2, nouriMockup3, nouriMockup4, nouriMockup5],
++  },
++  {
++    slug: "pouyan", aliases: ["ws-b-9"], title: "پویان",
++    header: pouyanHeader,
++    logos: [pouyanLogo1, pouyanLogo2],
++    mockups: [pouyanMockup1, pouyanMockup2, pouyanMockup3, pouyanMockup4, pouyanMockup5],
++  },
++  {
++    slug: "rono", aliases: ["ws-b-10"], title: "رونو",
++    header: ronoHeader,
++    logos: [ronoLogo1, ronoLogo2],
++    mockups: [ronoMockup1, ronoMockup2, ronoMockup3, ronoMockup4, ronoMockup5],
++  },
++];
++
++export function findProjectDetail(slug: string) {
++  return projectDetails.find(project => project.slug === slug || project.aliases.includes(slug));
++}
++
++// Prefer the actual image dimensions provided by Next.js static imports.
++// For equal widths, prefer the taller image for the first full-width row.
++// The two most panoramic images remaining form the next two full-width rows.
++// Within each group retain the numbered source order.
++export function orderProjectMockups<T extends { width: number; height: number }>(mockups: readonly [T, T, T, T, T]) {
++  const ranked = mockups.map((image, index) => ({ image, index }));
++  const first = [...ranked].sort((a, b) =>
++    b.image.width - a.image.width || b.image.height - a.image.height || a.index - b.index
++  )[0];
++  const rest = ranked.filter(item => item.index !== first.index);
++  const panoramic = [...rest].sort((a, b) =>
++    b.image.width / b.image.height - a.image.width / a.image.height || a.index - b.index
++  ).slice(0, 2).sort((a, b) => a.index - b.index);
++  const final = rest.filter(item => !panoramic.some(wide => wide.index === item.index));
++  return { first: first.image, panoramic: panoramic.map(item => item.image), final: final.map(item => item.image) };
++}

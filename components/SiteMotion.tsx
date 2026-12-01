@@ -21,6 +21,7 @@ const REVEAL_TARGETS = [
   ".contact-art",
   ".archive-card",
   ".archive-detail-image",
+  ".project-single-reveal",
   ".archive-detail > p",
   ".contact-panels > *",
   ".visual-detail-copy > article",
