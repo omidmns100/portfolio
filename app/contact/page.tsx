@@ -2,6 +2,7 @@ import InnerPageHero from "../../components/InnerPageHero";
 import type { Metadata } from "next";
 import Image from "next/image";
 import ContactForm from "../../components/ContactForm";
+import { SiteIcon } from "../../components/SiteIcons";
 import { ProjectsHeader, ProjectsFooter } from "../../components/ProjectsChrome";
 import { background } from "../../components/HomeAssets";
 import { portfolio } from "../../lib/portfolio";
@@ -13,11 +14,11 @@ export const metadata: Metadata = {
 };
 
 const channels = [
-  { label: "تماس با شماره اول", text: "0920-4521-543", href: "tel:09204521543", icon: "☎" },
-  { label: "تماس با شماره دوم", text: "0990-4521-543", href: "tel:09904521543", icon: "☎" },
-  { label: "اینستاگرام", text: "Omidpixelss", href: "https://www.instagram.com/Omidpixelss/", icon: "◎" },
-  { label: "وب‌سایت", text: "Omidpixelss.ir", href: "https://Omidpixelss.ir", icon: "◉" },
-];
+  { label: "تماس با شماره اول", text: "0920-4521-543", href: "tel:09204521543", icon: "phone" },
+  { label: "تماس با شماره دوم", text: "0990-4521-543", href: "tel:09904521543", icon: "phone" },
+  { label: "اینستاگرام", text: "Omidpixelss", href: "https://www.instagram.com/Omidpixelss/", icon: "instagram" },
+  { label: "وب‌سایت", text: "Omidpixelss.ir", href: "https://Omidpixelss.ir", icon: "globe" },
+] as const;
 
 export default function ContactPage() {
   return (
@@ -36,7 +37,7 @@ export default function ContactPage() {
             <div className="contact-channel-list">
               {channels.map((channel) => (
                 <a key={channel.href} className="contact-channel-glass" href={channel.href} aria-label={channel.label} target={channel.href.startsWith("http") ? "_blank" : undefined} rel={channel.href.startsWith("http") ? "noopener noreferrer" : undefined}>
-                  <span className="contact-channel-icon" aria-hidden="true">{channel.icon}</span>
+                  <SiteIcon name={channel.icon} />
                   <span dir="ltr">{channel.text}</span>
                 </a>
               ))}

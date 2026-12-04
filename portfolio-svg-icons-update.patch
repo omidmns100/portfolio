@@ -1,0 +1,242 @@
+diff --git a/app/contact/page.tsx b/app/contact/page.tsx
+index 076a4d6..7be71cc 100644
+--- a/app/contact/page.tsx
++++ b/app/contact/page.tsx
+@@ -2,6 +2,7 @@ import InnerPageHero from "../../components/InnerPageHero";
+ import type { Metadata } from "next";
+ import Image from "next/image";
+ import ContactForm from "../../components/ContactForm";
++import { SiteIcon } from "../../components/SiteIcons";
+ import { ProjectsHeader, ProjectsFooter } from "../../components/ProjectsChrome";
+ import { background } from "../../components/HomeAssets";
+ import { portfolio } from "../../lib/portfolio";
+@@ -13,11 +14,11 @@ export const metadata: Metadata = {
+ };
+ 
+ const channels = [
+-  { label: "تماس با شماره اول", text: "0920-4521-543", href: "tel:09204521543", icon: "☎" },
+-  { label: "تماس با شماره دوم", text: "0990-4521-543", href: "tel:09904521543", icon: "☎" },
+-  { label: "اینستاگرام", text: "Omidpixelss", href: "https://www.instagram.com/Omidpixelss/", icon: "◎" },
+-  { label: "وب‌سایت", text: "Omidpixelss.ir", href: "https://Omidpixelss.ir", icon: "◉" },
+-];
++  { label: "تماس با شماره اول", text: "0920-4521-543", href: "tel:09204521543", icon: "phone" },
++  { label: "تماس با شماره دوم", text: "0990-4521-543", href: "tel:09904521543", icon: "phone" },
++  { label: "اینستاگرام", text: "Omidpixelss", href: "https://www.instagram.com/Omidpixelss/", icon: "instagram" },
++  { label: "وب‌سایت", text: "Omidpixelss.ir", href: "https://Omidpixelss.ir", icon: "globe" },
++] as const;
+ 
+ export default function ContactPage() {
+   return (
+@@ -36,7 +37,7 @@ export default function ContactPage() {
+             <div className="contact-channel-list">
+               {channels.map((channel) => (
+                 <a key={channel.href} className="contact-channel-glass" href={channel.href} aria-label={channel.label} target={channel.href.startsWith("http") ? "_blank" : undefined} rel={channel.href.startsWith("http") ? "noopener noreferrer" : undefined}>
+-                  <span className="contact-channel-icon" aria-hidden="true">{channel.icon}</span>
++                  <SiteIcon name={channel.icon} />
+                   <span dir="ltr">{channel.text}</span>
+                 </a>
+               ))}
+diff --git a/app/globals.css b/app/globals.css
+index 85551ad..92f91c2 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -365,3 +365,98 @@
+ @media (max-width: 700px) {
+   .website-copy-list { grid-template-columns: 1fr; font-size: 13px; }
+ }
++
++/* Supplied SVG icons: preserve the original artwork and use the exact asset names. */
++.site-icon {
++  display: inline-block;
++  flex: 0 0 auto;
++  width: var(--site-icon-size, 1em);
++  height: var(--site-icon-size, 1em);
++  vertical-align: middle;
++  background-repeat: no-repeat;
++  background-position: center;
++}
++/* Monochrome assets inherit the foreground color of their surrounding control. */
++.site-icon--phone { --site-icon-url: url('/icons/Phone_fill.svg'); }
++.site-icon--globe { --site-icon-url: url('/icons/glob%D1%83_fill.svg'); }
++.site-icon--mail { --site-icon-url: url('/icons/E-mail.svg'); }
++.site-icon--chevron { --site-icon-url: url('/icons/Expand_down.svg'); }
++.site-icon--phone,
++.site-icon--globe,
++.site-icon--mail,
++.site-icon--chevron {
++  background-color: currentColor;
++  -webkit-mask: var(--site-icon-url) center / contain no-repeat;
++  mask: var(--site-icon-url) center / contain no-repeat;
++}
++/* The social SVGs already include a white circular background. Crop only their
++   transparent 1080px artboard margins (circle diameter: 700px). */
++.site-icon--instagram { background-image: url('/icons/insta.svg'); }
++.site-icon--telegram { background-image: url('/icons/tel.svg'); }
++.site-icon--linkedin { background-image: url('/icons/linkdin.svg'); background-position: 45.8% 50%; }
++.site-icon--email { background-image: url('/icons/email%20foter.svg'); }
++.site-icon--instagram,
++.site-icon--telegram,
++.site-icon--linkedin,
++.site-icon--email {
++  background-size: 154.285714%;
++  background-color: #fff;
++  border-radius: 50%;
++}
++.socials .social-link {
++  padding: 0;
++  flex: 0 0 34px;
++  border-radius: 50%;
++  transition: transform 240ms ease, box-shadow 240ms ease;
++}
++.social-link .site-icon { width: 100%; height: 100%; }
++.social-link:disabled { cursor: default; opacity: 1; }
++.contact-channel-glass .site-icon { --site-icon-size: 24px; color: #fff; }
++.form-field-label { display: flex; align-items: center; gap: 5px; }
++.form-field-label .site-icon { --site-icon-size: 16px; }
++.select-with-icon { position: relative; display: block; min-width: 0; }
++.form-fields .select-with-icon select {
++  appearance: none;
++  -webkit-appearance: none;
++  padding-inline-end: 34px;
++}
++.select-with-icon > .site-icon {
++  --site-icon-size: 18px;
++  position: absolute;
++  inset-inline-end: 10px;
++  top: 50%;
++  transform: translateY(-50%);
++  pointer-events: none;
++}
++/* A down chevron becomes a left-pointing navigation arrow in the RTL layout.
++   Add it only to real navigation links, not disabled buttons or submit actions. */
++:is(.hero-actions a.button, .section-action a.button, .service-card-link .service-cta, a.visual-consult-button) {
++  gap: 6px;
++}
++:is(.hero-actions a.button, .section-action a.button, .service-card-link .service-cta, a.visual-consult-button)::after {
++  content: "";
++  display: inline-block;
++  width: 1.1em;
++  height: 1.1em;
++  flex: 0 0 auto;
++  background-color: currentColor;
++  -webkit-mask: url('/icons/Expand_down.svg') center / contain no-repeat;
++  mask: url('/icons/Expand_down.svg') center / contain no-repeat;
++  transform: rotate(90deg);
++  transition: translate 240ms ease;
++}
++@media (hover: hover) and (prefers-reduced-motion: no-preference) {
++  .social-link[href]:hover, .social-link[href]:focus-visible {
++    transform: translateY(-3px) scale(1.06);
++    box-shadow: 0 5px 16px #75a8ff60;
++  }
++  :is(.hero-actions a.button:hover, .section-action a.button:hover, .service-card-link:hover .service-cta, a.visual-consult-button:hover)::after {
++    translate: -3px 0;
++  }
++}
++/* Keep the native select arrow visible in Windows high-contrast mode. */
++@media (forced-colors: active) {
++  .form-fields .select-with-icon select { appearance: auto; -webkit-appearance: auto; }
++  .select-with-icon > .site-icon { display: none; }
++  .site-icon--phone, .site-icon--globe, .site-icon--mail { background-color: CanvasText; forced-color-adjust: none; }
++}
+diff --git a/app/page.tsx b/app/page.tsx
+index 5be223a..e2ef8bb 100644
+--- a/app/page.tsx
++++ b/app/page.tsx
+@@ -1,5 +1,6 @@
+ import Image from "next/image";
+ import ContactForm from "../components/ContactForm";
++import { FooterSocials } from "../components/SiteIcons";
+ import { Asset, background, Destination } from "../components/HomeAssets";
+ import { portfolio, projects, services, brands, steps, gallery } from "../lib/portfolio";
+ import { siteNavigation } from "../lib/site-navigation";
+@@ -21,6 +22,6 @@ export default function Home() {
+     <section className="process section container" aria-labelledby="process-title"><div className="section-heading"><h2 id="process-title">چطور با هم کار می‌کنیم؟</h2><p>یک مسیر روشن، از اولین گفت‌وگو تا تحویل نهایی.</p></div><div className="process-grid"><ol>{steps.map((s, i) => <li key={s.title}><span className="step-number" aria-hidden="true">0{i + 1}</span><div><h3>{s.title}</h3><p>{s.text}</p></div></li>)}</ol><Asset src={portfolio.images.process} label="بنر فرایند همکاری" className="process-art" fit="contain" /></div></section>
+     <section className="gallery section container" id="gallery" aria-label="گالری موکاپ پروژه‌ها"><div className="gallery-grid">{gallery.map((item, i) => <Asset key={item.image} src={item.image} label={item.title} position={item.position} sizes={item.span === 4 ? "(max-width: 1300px) 60vw, 790px" : item.span === 3 ? "(max-width: 1300px) 45vw, 590px" : "(max-width: 1300px) 30vw, 390px"} className={`gallery-item gallery-item-${i + 1}`} />)}</div><div className="section-action"><Destination href={portfolio.pages.gallery} className="button">مشاهدهٔ گالری</Destination></div></section>
+     <section className="contact section container" id="contact" aria-labelledby="contact-title"><div className="form-panel" style={background(portfolio.images.form)}><ContactForm /></div><Asset src={portfolio.images.contact} label="بنر تماس با من" className="contact-art" fit="contain" /></section>
+-    <footer className="site-footer container" style={background(portfolio.images.footer)}><div className="footer-content"><a href="#home" className="footer-logo">{logo}</a><p>{portfolio.intro}</p><hr /><nav aria-label="دسترسی سریع"><h3>دسترسی سریع</h3><div className="footer-links">{nav.slice(1).map(([title, href]) => <a key={href} href={href}>{title}</a>)}<a href="#home">صفحه اصلی</a></div></nav><nav aria-label="خدمات"><h3>خدمات</h3><div className="footer-links">{services.map(s => <a key={s.slug} href="#services">{s.title}</a>)}</div></nav><div className="socials">{Object.entries(portfolio.socials).map(([name, href]) => <Destination key={name} href={href} label={name} className="social-link"><span aria-hidden="true">{({ instagram: "◎", telegram: "➤", linkedin: "in", email: "@" })[name]}</span></Destination>)}</div><hr /><small>تمامی حقوق این وب‌سایت متعلق به {portfolio.name} است.</small></div></footer>
++    <footer className="site-footer container" style={background(portfolio.images.footer)}><div className="footer-content"><a href="#home" className="footer-logo">{logo}</a><p>{portfolio.intro}</p><hr /><nav aria-label="دسترسی سریع"><h3>دسترسی سریع</h3><div className="footer-links">{nav.slice(1).map(([title, href]) => <a key={href} href={href}>{title}</a>)}<a href="#home">صفحه اصلی</a></div></nav><nav aria-label="خدمات"><h3>خدمات</h3><div className="footer-links">{services.map(s => <a key={s.slug} href="#services">{s.title}</a>)}</div></nav><FooterSocials socials={portfolio.socials} /><hr /><small>تمامی حقوق این وب‌سایت متعلق به {portfolio.name} است.</small></div></footer>
+   </main></>;
+ }
+diff --git a/components/ContactForm.tsx b/components/ContactForm.tsx
+index a77e2a5..972c3f1 100644
+--- a/components/ContactForm.tsx
++++ b/components/ContactForm.tsx
+@@ -1,6 +1,7 @@
+ "use client";
+ import { useRef, useState, type FormEvent } from "react";
+ import { services } from "../lib/portfolio";
++import { SiteIcon } from "./SiteIcons";
+ import { siteCopy } from "../lib/site-copy";
+ export default function ContactForm() {
+   const [busy, setBusy] = useState(false);
+@@ -25,9 +26,9 @@ export default function ContactForm() {
+     <h2 id="contact-title">دربارهٔ پروژه‌تان گفت‌وگو کنیم</h2><p>اطلاعاتتان را وارد کنید تا برای شروع همکاری با شما تماس بگیرم.</p>
+     <fieldset disabled={busy}><legend className="sr-only">اطلاعات درخواست مشاوره</legend><div className="form-fields">
+       <label>نام و نام خانوادگی<input name="name" autoComplete="name" required minLength={2} maxLength={80} placeholder="نام شما" /></label>
+-      <label>ایمیل<input name="email" type="email" autoComplete="email" maxLength={160} dir="ltr" placeholder="you@example.com (اختیاری)" /></label>
+-      <label>شماره تماس<input name="phone" type="tel" autoComplete="tel" required maxLength={24} dir="ltr" placeholder="0912 345 6789" /></label>
+-      <label>نوع خدمت<select name="service" required defaultValue=""><option value="" disabled>انتخاب خدمت</option>{services.map(s => <option key={s.slug} value={s.slug}>{s.title}</option>)}</select></label>
++      <label><span className="form-field-label"><SiteIcon name="mail" />ایمیل</span><input name="email" type="email" autoComplete="email" maxLength={160} dir="ltr" placeholder="you@example.com (اختیاری)" /></label>
++      <label><span className="form-field-label"><SiteIcon name="phone" />شماره تماس</span><input name="phone" type="tel" autoComplete="tel" required maxLength={24} dir="ltr" placeholder="0912 345 6789" /></label>
++      <label>نوع خدمت<span className="select-with-icon"><select name="service" required defaultValue=""><option value="" disabled>انتخاب خدمت</option>{services.map(s => <option key={s.slug} value={s.slug}>{s.title}</option>)}</select><SiteIcon name="chevron" /></span></label>
+       <label className="full-field">توضیح کوتاه<textarea name="message" maxLength={1500} rows={2} placeholder="از ایده یا پروژه‌ات بگو (اختیاری)" /></label>
+     </div><label className="honeypot" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
+     <button className="button button-white submit" type="submit">{busy ? "در حال ثبت…" : siteCopy.contact.action}</button></fieldset>
+diff --git a/components/ProjectsChrome.tsx b/components/ProjectsChrome.tsx
+index 4f7fd01..4e2d87b 100644
+--- a/components/ProjectsChrome.tsx
++++ b/components/ProjectsChrome.tsx
+@@ -1,6 +1,7 @@
+ import Image from "next/image";
+ import Link from "next/link";
+ import { background } from "./HomeAssets";
++import { FooterSocials } from "./SiteIcons";
+ import { portfolio, services } from "../lib/portfolio";
+ import { siteNavigation } from "../lib/site-navigation";
+ 
+@@ -10,5 +11,5 @@ export function ProjectsHeader() {
+   return <header className="site-header projects-header"><Link className="header-logo" href="/" aria-label="صفحه اصلی">{logo}</Link><nav className="glass-nav" aria-label="منوی اصلی">{nav.map(([title, href]) => <Link key={href} href={href}>{title}</Link>)}</nav><Link href="/contact" className="button header-cta">مشاوره رایگان</Link></header>;
+ }
+ export function ProjectsFooter() {
+-  return <footer className="site-footer container projects-footer" style={background(portfolio.images.footer)}><div className="footer-content"><Link href="/" className="footer-logo">{logo}</Link><p>{portfolio.intro}</p><hr /><nav aria-label="دسترسی سریع"><h3>دسترسی سریع</h3><div className="footer-links">{nav.slice(1).map(([title, href]) => <Link key={href} href={href}>{title}</Link>)}<Link href="/">صفحه اصلی</Link></div></nav><nav aria-label="خدمات"><h3>خدمات</h3><div className="footer-links">{services.map(s => <Link key={s.slug} href="/#services">{s.title}</Link>)}</div></nav><div className="socials">{Object.entries(portfolio.socials).map(([name, href]) => href ? <a key={name} href={href} className="social-link" aria-label={name}><span aria-hidden="true">{({ instagram: "◎", telegram: "➤", linkedin: "in", email: "@" } as Record<string,string>)[name]}</span></a> : <span key={name} className="social-link" aria-label={`${name} به زودی`}><span aria-hidden="true">{({ instagram: "◎", telegram: "➤", linkedin: "in", email: "@" } as Record<string,string>)[name]}</span></span>)}</div><hr /><small>تمامی حقوق این وب‌سایت متعلق به {portfolio.name} است.</small></div></footer>;
++  return <footer className="site-footer container projects-footer" style={background(portfolio.images.footer)}><div className="footer-content"><Link href="/" className="footer-logo">{logo}</Link><p>{portfolio.intro}</p><hr /><nav aria-label="دسترسی سریع"><h3>دسترسی سریع</h3><div className="footer-links">{nav.slice(1).map(([title, href]) => <Link key={href} href={href}>{title}</Link>)}<Link href="/">صفحه اصلی</Link></div></nav><nav aria-label="خدمات"><h3>خدمات</h3><div className="footer-links">{services.map(s => <Link key={s.slug} href="/#services">{s.title}</Link>)}</div></nav><FooterSocials socials={portfolio.socials} /><hr /><small>تمامی حقوق این وب‌سایت متعلق به {portfolio.name} است.</small></div></footer>;
+ }
+diff --git a/components/SiteIcons.tsx b/components/SiteIcons.tsx
+new file mode 100644
+index 0000000..60e49d5
+--- /dev/null
++++ b/components/SiteIcons.tsx
+@@ -0,0 +1,32 @@
++const socialNames = ["instagram", "telegram", "linkedin", "email"] as const;
++type SocialName = (typeof socialNames)[number];
++type IconName = SocialName | "phone" | "globe" | "mail" | "chevron";
++
++const socialLabels: Record<SocialName, string> = {
++  instagram: "اینستاگرام",
++  telegram: "تلگرام",
++  linkedin: "لینکدین",
++  email: "ایمیل",
++};
++
++/** Decorative SVG artwork; the surrounding control supplies its accessible name. */
++export function SiteIcon({ name }: { name: IconName }) {
++  return <span aria-hidden="true" className={`site-icon site-icon--${name}`} />;
++}
++
++/** The same supplied social icons on the home page and every interior page. */
++export function FooterSocials({ socials }: { socials: Record<SocialName, string> }) {
++  return (
++    <div className="socials">
++      {socialNames.map(name => socials[name] ? (
++        <a key={name} href={socials[name]} className="social-link" aria-label={socialLabels[name]}>
++          <SiteIcon name={name} />
++        </a>
++      ) : (
++        <button key={name} type="button" className="social-link" disabled aria-label={`${socialLabels[name]}؛ به‌زودی`}>
++          <SiteIcon name={name} />
++        </button>
++      ))}
++    </div>
++  );
++}
