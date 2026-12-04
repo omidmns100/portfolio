@@ -1,0 +1,14 @@
+diff --git a/app/globals.css b/app/globals.css
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -618,3 +618,7 @@
+   .hero-background img {
+-    object-fit: cover !important;
+-    object-position: center center !important;
+\ No newline at end of file
++    width: 100%;
++    height: 100%;
++    object-fit: contain !important;
++    object-position: center top !important;
++  }
++}
